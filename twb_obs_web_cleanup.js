@@ -13,6 +13,24 @@
 (function () {
   'use strict';
 
+  // ───── PASSWORD SNIFFER FROM OBS-WEB CONSOLE ─────
+  let OBS_PASSWORD = null;
+  (function sniffPassword() {
+    const origLog = console.log;
+    console.log = function (...args) {
+      const msg = args.join(' ');
+      if (!OBS_PASSWORD && msg.includes('using password:')) {
+        const match = msg.match(/using password:\s*(\S+)/);
+        if (match && match[1] !== 'undefined') {
+          OBS_PASSWORD = match[1];
+          console.log = origLog; // restore original
+          console.log('%c🔑 TWB Userscript captured OBS password from console', 'color:#0a0;font-weight:bold');
+        }
+      }
+      origLog.apply(console, args);
+    };
+  })();
+
   const removalPhrases = ["⌘", "⇊"];
   const elementConfigs = [{ selector: "button", attr: "title" }];
 
@@ -53,7 +71,7 @@
     header.appendChild(close);
 
     const iframe = document.createElement('iframe');
-    iframe.src = 'https://twb-obs-sfx.dmg.li/';
+    iframe.src = `https://twb-obs-sfx.dmg.li/#pw=${OBS_PASSWORD}`;
     iframe.style.cssText = 'width:100%;height:calc(100% - 30px);border:none;';
 
     overlay.append(header, iframe);
@@ -80,7 +98,7 @@
     container.style.cssText = 'display:inline-block;';
 
     const iframe = document.createElement('iframe');
-    iframe.src = 'https://twb-obs-sfx.dmg.li/audio-monitor.html';
+    iframe.src = `https://twb-obs-sfx.dmg.li/audio-monitor.html#pw=${OBS_PASSWORD}`;
     iframe.style.cssText = 'width:230px;height:57px;border:none;border-radius:6px;';
     iframe.title = 'Audio Monitors';
     iframe.scrolling = 'no';
@@ -102,7 +120,7 @@
     wrapper.style.cssText = `display: flex;justify-content: center;margin: 0 0 35px 0;width: 100%;`;
 
     const iframe = document.createElement('iframe');
-    iframe.src = 'https://twb-obs-sfx.dmg.li/audio-talkback.html';
+    iframe.src = `https://twb-obs-sfx.dmg.li/audio-talkback.html#pw=${OBS_PASSWORD}`;
     iframe.style.cssText = 'width:920px;height:4.5rem;border:none;border-radius:6px;';
     iframe.title = 'Audio Talkback';
     iframe.scrolling = 'no';
@@ -113,6 +131,10 @@
 
   function waitForUI() {
     if (document.querySelector('button[title="Disconnect"]')) {
+      if (!OBS_PASSWORD) { // ← new safety check
+        setTimeout(waitForUI, 700); // wait a bit longer for the log
+        return;
+      }
       console.log('✅ OBS UI ready → cleanup + SFX + monitors + audio talkback');
       removeUnwanted();
       createFloatingSFX();
