@@ -2,7 +2,7 @@
 // @name         GitHub Media Player
 // @icon         https://github.githubassets.com/favicons/favicon.svg
 // @namespace    https://github.com/upamanyudas/violetmonky-scripts
-// @version      0.1
+// @version      0.2
 // @description  Play mp4, mp3 and other media from public and private GitHub repos in a mini player window
 // @author       Upamanyu Das
 // @match        https://github.com/*
@@ -47,6 +47,7 @@
 
         async function play() {
             const path = location.hash.slice(1);
+            prev.disabled = next.disabled = true;
             if (!REPO_FILE.test(path) || !MEDIA.test(path)) {
                 name.textContent = 'Not a GitHub media file';
                 return;
@@ -115,6 +116,31 @@
             if (a.nextElementSibling?.matches('.ghmp-play')) continue;
             a.after(button(toRaw(a.pathname)));
         }
+
+        // commit and PR diffs, new and old UI
+        for (const el of document.querySelectorAll('[role=region] h3 code, .file-header[data-path]')) {
+            const file = el.closest('[role=region], .file');
+            const path = (el.dataset.path || el.textContent).replace(/‎/g, '').trim();
+            if (!file || !MEDIA.test(path) || file.querySelector('.ghmp-play')) continue;
+            const raw = diffRaw(file, path);
+            if (!raw) continue;
+            // new UI h3 truncates and clips children
+            const h3 = el.closest('h3');
+            if (h3) h3.after(button(raw));
+            else (el.querySelector('.file-info') || el).append(button(raw));
+        }
+    }
+
+    function diffRaw(file, path) {
+        // old UI "View file" link has the right repo and commit
+        const view = file.querySelector('a[href*="/blob/"]');
+        if (view) return toRaw(view.pathname);
+
+        // ponytail: headOid lookup for the new PR UI is a guess, untested logged in
+        const sha = location.pathname.match(/\/commits?\/([0-9a-f]{7,40})/)?.[1]
+            || document.querySelector('script[data-target="react-app.embeddedData"]')?.textContent.match(/"head(?:Ref)?Oid":"([0-9a-f]{40})"/)?.[1];
+        const [, owner, repo] = location.pathname.split('/');
+        return sha && `/${owner}/${repo}/raw/${sha}/${path.split('/').map(encodeURIComponent).join('/')}`;
     }
 
     // GitHub navigates without page loads
