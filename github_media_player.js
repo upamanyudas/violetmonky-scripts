@@ -2,7 +2,7 @@
 // @name         GitHub Media Player
 // @icon         https://github.githubassets.com/favicons/favicon.svg
 // @namespace    https://github.com/upamanyudas/violetmonky-scripts
-// @version      0.3
+// @version      0.4
 // @description  Play mp4, mp3 and other media from public and private GitHub repos in a floating player
 // @author       Upamanyu Das
 // @match        https://github.com/*
@@ -21,6 +21,7 @@
     // ponytail: GitHub's CSP blocks media but allows viewscreen iframes, and viewscreen's 404 page has no CSP; breaks if GitHub adds one
     const FRAME = 'https://viewscreen.githubusercontent.com/ghmp';
     const FRAME_ORIGIN = new URL(FRAME).origin;
+    const SIZE_KEY = 'ghmp-size';
 
     const toRaw = path => path.replace(/^(\/[^/]+\/[^/]+)\/blob\//, '$1/raw/');
 
@@ -60,14 +61,16 @@
         box = document.createElement('div');
         box.className = 'ghmp-box';
         box.innerHTML = `<style>
-            .ghmp-box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 480px; max-width: calc(100vw - 32px); background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 24px rgba(1, 4, 9, .5); font: 13px system-ui, sans-serif; }
-            .ghmp-box .bar { display: flex; gap: 6px; align-items: center; padding: 6px; }
+            .ghmp-box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; display: flex; flex-direction: column; height: 50vh; width: calc((50vh - 38px) * 16 / 9); min-width: 260px; min-height: 120px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 24px rgba(1, 4, 9, .5); font: 13px system-ui, sans-serif; }
+            .ghmp-box.audio { height: auto !important; min-height: 0; }
+            .ghmp-box .grip { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, #8b949e 0 40%, transparent 40%); }
+            .ghmp-box .bar { display: flex; gap: 6px; align-items: center; padding: 6px 6px 6px 18px; }
             .ghmp-box span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .ghmp-box button { background: #21262d; color: inherit; border: 1px solid #30363d; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
             .ghmp-box button:disabled { opacity: .4; cursor: default; }
-            .ghmp-box iframe { display: block; width: 100%; height: 270px; border: 0; background: #000; }
-            .ghmp-box.audio iframe { height: 54px; }
-        </style><div class="bar">
+            .ghmp-box iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #000; }
+            .ghmp-box.audio iframe { flex: none; height: 54px; }
+        </style><div class="grip" title="Resize"></div><div class="bar">
             <button title="Previous">⏮</button><button title="Next">⏭</button><span></span><button title="Close">✕</button>
         </div><iframe allow="autoplay; fullscreen; picture-in-picture"></iframe>`;
 
@@ -79,6 +82,28 @@
         close.onclick = () => box.remove();
         label = box.querySelector('span');
         player = box.querySelector('iframe');
+
+        // last size the user dragged to, kept across restarts
+        Object.assign(box.style, JSON.parse(localStorage.getItem(SIZE_KEY) || '{}'));
+
+        // box sits bottom-right, so the grip is top-left
+        const grip = box.querySelector('.grip');
+        grip.onpointerdown = down => {
+            down.preventDefault();
+            const { clientX: x, clientY: y } = down;
+            const { offsetWidth: width, offsetHeight: height } = box;
+            grip.setPointerCapture(down.pointerId);
+            player.style.pointerEvents = 'none';
+            grip.onpointermove = move => {
+                box.style.width = `${width + x - move.clientX}px`;
+                if (!box.classList.contains('audio')) box.style.height = `${height + y - move.clientY}px`;
+            };
+            grip.onpointerup = () => {
+                grip.onpointermove = grip.onpointerup = null;
+                player.style.pointerEvents = '';
+                localStorage.setItem(SIZE_KEY, JSON.stringify({ width: box.style.width, height: box.style.height }));
+            };
+        };
 
         // outside body, so GitHub's page swaps keep it playing
         document.documentElement.append(box);
