@@ -2,10 +2,11 @@
 // @name         GitHub Media Player
 // @icon         https://github.githubassets.com/favicons/favicon.svg
 // @namespace    https://github.com/upamanyudas/violetmonky-scripts
-// @version      0.2
-// @description  Play mp4, mp3 and other media from public and private GitHub repos in a mini player window
+// @version      0.3
+// @description  Play mp4, mp3 and other media from public and private GitHub repos in a floating player
 // @author       Upamanyu Das
 // @match        https://github.com/*
+// @match        https://viewscreen.githubusercontent.com/ghmp*
 // @grant        none
 // @homepage     https://github.com/upamanyudas/violetmonky-scripts
 // ==/UserScript==
@@ -14,85 +15,109 @@
     'use strict';
 
     const MEDIA = /\.(mp4|m4v|webm|mov|mkv|ogv|mp3|m4a|aac|wav|flac|ogg|oga|opus)$/i;
+    const AUDIO = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus)$/i;
     const REPO_FILE = /^\/[^/]+\/[^/]+\/(blob|raw)\/./;
 
-    // ponytail: robots.txt is github.com's only page without a CSP, so media can load there; breaks if GitHub adds one
-    const PLAYER = 'https://github.com/robots.txt';
+    // ponytail: GitHub's CSP blocks media but allows viewscreen iframes, and viewscreen's 404 page has no CSP; breaks if GitHub adds one
+    const FRAME = 'https://viewscreen.githubusercontent.com/ghmp';
+    const FRAME_ORIGIN = new URL(FRAME).origin;
 
     const toRaw = path => path.replace(/^(\/[^/]+\/[^/]+)\/blob\//, '$1/raw/');
 
-    if (location.pathname === '/robots.txt') {
-        if (location.hash) player();
+    if (location.origin === FRAME_ORIGIN) {
+        // GitHub's own image diffs use viewscreen too
+        if (location.pathname === '/ghmp') frame();
         return;
     }
 
-    function player() {
-        document.documentElement.innerHTML = `<head><style>
-            body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: #0d1117; color: #e6edf3; font: 13px system-ui, sans-serif; }
-            nav { display: flex; gap: 6px; align-items: center; padding: 6px; }
-            nav span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            button { background: #21262d; color: inherit; border: 1px solid #30363d; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
-            button:disabled { opacity: .4; cursor: default; }
-            video { flex: 1; min-height: 0; width: 100%; background: #000; }
-        </style></head><body><nav>
-            <button title="Previous">⏮</button><button title="Next">⏭</button><span></span><button title="Keep on top">📌</button>
-        </nav><video controls autoplay></video></body>`;
+    // inside the iframe: only the media element
+    function frame() {
+        document.documentElement.innerHTML = '<body style="margin: 0; background: #0d1117; color-scheme: dark;"></body>';
+        const tell = message => parent.postMessage(message, 'https://github.com');
+        const load = () => {
+            const src = decodeURIComponent(location.hash.slice(1));
+            if (!/^https:\/\/((raw|media)\.githubusercontent\.com|github\.com)\//.test(src)) return;
+            // audio element keeps its controls visible
+            const media = document.createElement(AUDIO.test(new URL(src).pathname) ? 'audio' : 'video');
+            media.controls = media.autoplay = true;
+            media.style.cssText = 'display: block; width: 100vw; height: 100vh;';
+            media.onended = () => tell('ghmp:ended');
+            media.onerror = () => tell('ghmp:error');
+            media.src = src;
+            document.body.replaceChildren(media);
+        };
+        addEventListener('hashchange', load);
+        load();
+    }
 
-        const [prev, next, float] = document.querySelectorAll('button');
-        const name = document.querySelector('span');
-        const video = document.querySelector('video');
-        let dir = '';
-        let file = '';
-        let names = [];
+    let box, player, label, prev, next;
+    let current = '';
+    let dir = '';
+    let file = '';
+    let names = [];
 
-        async function play() {
-            const path = location.hash.slice(1);
-            prev.disabled = next.disabled = true;
-            if (!REPO_FILE.test(path) || !MEDIA.test(path)) {
-                name.textContent = 'Not a GitHub media file';
-                return;
-            }
-            dir = path.slice(0, path.lastIndexOf('/'));
-            file = decodeURIComponent(path.slice(dir.length + 1));
-            name.textContent = document.title = file;
+    function mount() {
+        box = document.createElement('div');
+        box.className = 'ghmp-box';
+        box.innerHTML = `<style>
+            .ghmp-box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 480px; max-width: calc(100vw - 32px); background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 24px rgba(1, 4, 9, .5); font: 13px system-ui, sans-serif; }
+            .ghmp-box .bar { display: flex; gap: 6px; align-items: center; padding: 6px; }
+            .ghmp-box span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .ghmp-box button { background: #21262d; color: inherit; border: 1px solid #30363d; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+            .ghmp-box button:disabled { opacity: .4; cursor: default; }
+            .ghmp-box iframe { display: block; width: 100%; height: 270px; border: 0; background: #000; }
+            .ghmp-box.audio iframe { height: 54px; }
+        </style><div class="bar">
+            <button title="Previous">⏮</button><button title="Next">⏭</button><span></span><button title="Close">✕</button>
+        </div><iframe allow="autoplay; fullscreen; picture-in-picture"></iframe>`;
 
-            // private repos: HEAD follows the redirect to a short-lived tokenized raw URL
-            const src = await fetch(path, { method: 'HEAD' }).then(r => r.ok ? r.url : path, () => path);
-            if (location.hash.slice(1) === path) video.src = src;
-
-            names = await fetch(dir.replace(/^(\/[^/]+\/[^/]+)\/raw\//, '$1/tree/'), { headers: { accept: 'application/json' } })
-                .then(r => r.json())
-                .then(json => json.payload.codeViewTreeRoute.tree.items
-                    .filter(item => item.contentType === 'file' && MEDIA.test(item.name))
-                    .map(item => item.name))
-                .catch(() => []);
-            const i = names.indexOf(file);
-            prev.disabled = i < 1;
-            next.disabled = i < 0 || i === names.length - 1;
-        }
-
-        const go = step => location.hash = `${dir}/${encodeURIComponent(names[names.indexOf(file) + step])}`;
+        const [prevButton, nextButton, close] = box.querySelectorAll('button');
+        prev = prevButton;
+        next = nextButton;
         prev.onclick = () => go(-1);
         next.onclick = () => go(1);
-        video.onended = () => next.disabled || go(1);
-        video.onerror = () => name.textContent = `Can't play ${file}`;
+        close.onclick = () => box.remove();
+        label = box.querySelector('span');
+        player = box.querySelector('iframe');
 
-        // always-on-top window, Chrome only; Firefox has its own video PiP
-        float.hidden = !window.documentPictureInPicture;
-        float.onclick = async () => {
-            const pip = await documentPictureInPicture.requestWindow({ width: 480, height: 320 });
-            pip.document.head.append(document.querySelector('style').cloneNode(true));
-            pip.document.body.append(...document.body.children);
-            float.disabled = true;
-            pip.addEventListener('pagehide', () => {
-                document.body.append(...pip.document.body.children);
-                float.disabled = false;
-            });
-        };
-
-        addEventListener('hashchange', play);
-        play();
+        // outside body, so GitHub's page swaps keep it playing
+        document.documentElement.append(box);
     }
+
+    async function play(path) {
+        if (!box?.isConnected) mount();
+        current = path;
+        dir = path.slice(0, path.lastIndexOf('/'));
+        file = decodeURIComponent(path.slice(dir.length + 1));
+        label.textContent = label.title = file;
+        box.classList.toggle('audio', AUDIO.test(file));
+        prev.disabled = next.disabled = true;
+
+        // private repos: HEAD follows the redirect to a short-lived tokenized raw URL
+        const fallback = location.origin + path;
+        const src = await fetch(fallback, { method: 'HEAD' }).then(r => r.ok ? r.url : fallback, () => fallback);
+        if (current !== path) return;
+        player.src = `${FRAME}#${encodeURIComponent(src)}`;
+
+        names = await fetch(location.origin + dir.replace(/^(\/[^/]+\/[^/]+)\/raw\//, '$1/tree/'), { headers: { accept: 'application/json' } })
+            .then(r => r.json())
+            .then(json => json.payload.codeViewTreeRoute.tree.items
+                .filter(item => item.contentType === 'file' && MEDIA.test(item.name))
+                .map(item => item.name))
+            .catch(() => []);
+        if (current !== path) return;
+        const i = names.indexOf(file);
+        prev.disabled = i < 1;
+        next.disabled = i < 0 || i === names.length - 1;
+    }
+
+    const go = step => play(`${dir}/${encodeURIComponent(names[names.indexOf(file) + step])}`);
+
+    addEventListener('message', e => {
+        if (e.origin !== FRAME_ORIGIN || !box?.isConnected) return;
+        if (e.data === 'ghmp:ended' && !next.disabled) go(1);
+        if (e.data === 'ghmp:error') label.textContent = `Can't play ${file}`;
+    });
 
     function button(rawPath) {
         const b = document.createElement('button');
@@ -103,7 +128,7 @@
         b.onclick = e => {
             e.preventDefault();
             e.stopPropagation();
-            window.open(`${PLAYER}#${rawPath}`, 'ghmp', 'popup,width=640,height=420')?.focus();
+            play(rawPath);
         };
         return b;
     }
@@ -143,7 +168,7 @@
         return sha && `/${owner}/${repo}/raw/${sha}/${path.split('/').map(encodeURIComponent).join('/')}`;
     }
 
-    // GitHub navigates without page loads
+    // GitHub navigates without page loads, and sometimes swaps body
     let queued = false;
     new MutationObserver(() => {
         if (queued) return;
@@ -152,6 +177,6 @@
             queued = false;
             scan();
         });
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(document.documentElement, { childList: true, subtree: true });
     scan();
 })();
