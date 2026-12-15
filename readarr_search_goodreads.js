@@ -1,95 +1,522 @@
 // ==UserScript==
 // @name         Readarr Search Goodreads
 // @icon         data:image/png;base64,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
-// @namespace    http://tampermonkey.net/
-// @version      0.1
 // @namespace    https://github.com/upamanyudas/violetmonky-scripts
-// @description  Add a custom link to search your Readarr instance from Goodreads book pages
+// @version      1.0
+// @description  Readarr status and add on Goodreads and Auckland Libraries. Auckland Libraries availability, holds and checkouts on Goodreads.
 // @author       Upamanyu Das
 // @match        https://www.goodreads.com/book/show/*
-// @grant        none
-
+// @match        https://discover.aucklandlibraries.govt.nz/*
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_deleteValue
+// @grant        GM_registerMenuCommand
+// @connect      *
 // @homepage     https://github.com/upamanyudas/violetmonky-scripts
 // ==/UserScript==
 
-(function() {
+/*
+ * Changelog
+ *
+ * 1.0
+ *  - Fixed Goodreads: new page layout, ISBN read from page data, falls back to title and author
+ *  - Readarr status per instance (ebook, audiobook) on Goodreads
+ *  - Add book popup with root folder, monitor, quality, metadata profile, tags; or open Readarr like before
+ *  - Same Readarr buttons on Auckland Libraries cards and detail pages
+ *  - Auckland Libraries on Goodreads: availability, holds, checkouts, edition and pickup picker, place hold
+ *  - Settings (instance URLs, API keys) live in userscript storage, per browser. Menu: Settings
+ *
+ * 0.1
+ *  - Search button on Goodreads that opened Readarr through addarr
+ */
+
+(function () {
     'use strict';
 
-    window.addEventListener('load', function() {
-        // Function to extract ISBN from the book page
-        function getISBN() {
-            const isbnDivs = document.querySelectorAll('.DescListItem');
-            let isbn = null;
-            isbnDivs.forEach(div => {
-                const dt = div.querySelector('dt');
-                if (dt && dt.textContent.includes('ISBN')) {
-                    const dd = div.querySelector('.TruncatedContent__text');
-                    if (dd) {
-                        isbn = dd.textContent.split(' ')[0]; // Extracting the first part which is the ISBN13
-                        console.log('ISBN found:', isbn); // Debug log
-                    }
+    const GR = location.hostname.endsWith('goodreads.com');
+    const AL = 'https://discover.aucklandlibraries.govt.nz';
+    const VEGA = 'https://ap.iiivega.com/api/search-result/';
+    const TOKEN_URL = 'https://auth.ap.iiivega.com/auth/realms/elgar/protocol/openid-connect/token';
+    const MONITOR = [['none', 'This book only'], ['all', 'All books'], ['future', 'Future books'], ['missing', 'Missing books'], ['existing', 'Existing books'], ['first', 'First book'], ['latest', 'Latest book']];
+    const LABEL = {have: 'In library', wanted: 'Wanted', unmonitored: 'Unmonitored', new: 'Not added', nokey: 'Set API key', error: 'Error'};
+
+    const DEFAULTS = {
+        instances: [
+            {id: 'ebook', name: 'Ebook', url: 'https://organizarr.daserve.in/readarr_ebook', key: ''},
+            {id: 'audio', name: 'Audiobook', url: 'https://organizarr.daserve.in/readarr_audiobook', key: ''},
+        ],
+        addMode: 'popup',
+        pickup: '',
+        last: {},
+    };
+    const cfg = () => ({...DEFAULTS, ...GM_getValue('cfg', {})});
+    const save = patch => GM_setValue('cfg', {...cfg(), ...patch});
+
+    // ---------- helpers ----------
+
+    const el = (tag, props = {}, ...kids) => {
+        const e = Object.assign(document.createElement(tag), props);
+        e.append(...kids.flat().filter(k => k != null && k !== false));
+        return e;
+    };
+    const select = (opts, val) => el('select', {}, ...opts.map(([v, t]) => el('option', {value: v, textContent: t, selected: String(v) === String(val)})));
+    const field = (label, control) => el('label', {className: 'bk-field'}, el('span', {textContent: label}), control);
+
+    const req = (method, url, headers = {}, body) => new Promise((ok, no) => GM_xmlhttpRequest({
+        method, url, timeout: 20000,
+        headers: {Accept: 'application/json', ...(body && typeof body !== 'string' && {'Content-Type': 'application/json'}), ...headers},
+        data: body && (typeof body === 'string' ? body : JSON.stringify(body)),
+        onload: r => {
+            let data;
+            try { data = JSON.parse(r.responseText); } catch { /* empty body */ }
+            if (r.status < 300) return ok(data);
+            no(Object.assign(new Error(data?.[0]?.errorMessage || data?.message || `HTTP ${r.status}`), {status: r.status}));
+        },
+        onerror: () => no(new Error('network error')),
+        ontimeout: () => no(new Error('timeout')),
+    }));
+
+    // at most n requests in flight
+    const queue = (n => {
+        let running = 0;
+        const waiting = [];
+        const next = () => {
+            if (running >= n || !waiting.length) return;
+            running++;
+            const [fn, ok, no] = waiting.shift();
+            fn().then(ok, no).finally(() => { running--; next(); });
+        };
+        return fn => new Promise((ok, no) => { waiting.push([fn, ok, no]); next(); });
+    })(3);
+
+    const memo = fn => {
+        const seen = new Map();
+        return (...args) => {
+            const k = JSON.stringify(args);
+            if (!seen.has(k)) seen.set(k, fn(...args));
+            return seen.get(k);
+        };
+    };
+
+    const CSS = `
+        .bk-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; font-size: 13px; line-height: 1.2;
+            --bk-fg: #382110; --bk-line: #d6d0c4; --bk-bg: #fff; --bk-hi: #409d69; }
+        .bk-bar.bk-al { --bk-fg: #2f4a66; --bk-line: #2f4a66; --bk-hi: #00798c; }
+        .bk-al .bk-chip { border-radius: 4px; }
+        .bk-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--bk-line); border-radius: 16px;
+            background: var(--bk-bg); color: var(--bk-fg); font: inherit; cursor: pointer; text-decoration: none; white-space: nowrap; }
+        .bk-chip:hover { border-color: var(--bk-hi); color: var(--bk-fg); text-decoration: none; }
+        .bk-dot { width: 8px; height: 8px; border-radius: 50%; background: #999; }
+        .bk-have .bk-dot, .bk-ok .bk-dot { background: #409d69; }
+        .bk-wanted .bk-dot, .bk-warn .bk-dot { background: #e0a100; }
+        .bk-error .bk-dot { background: #c0392b; }
+        .bk-overlay { position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
+        .bk-modal { background: #fff; color: #222; width: min(620px, 94vw); max-height: 86vh; overflow: auto; border-radius: 8px; padding: 18px 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .3); font-size: 14px; line-height: 1.4; }
+        .bk-modal h3 { margin: 0 0 10px; font-size: 18px; }
+        .bk-modal h4 { margin: 0 0 6px; font-size: 15px; }
+        .bk-sec { border-top: 1px solid #e5e5e5; padding: 12px 0; }
+        .bk-field { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
+        .bk-field span { font-size: 12px; color: #666; }
+        .bk-field input, .bk-field select, .bk-modal select { padding: 5px 7px; border: 1px solid #bbb; border-radius: 4px; font: inherit; }
+        .bk-row { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+        .bk-row > span { flex: 1; }
+        .bk-dim { color: #777; font-size: 12px; }
+        .bk-err { color: #c0392b; margin: 6px 0; }
+        .bk-btn { padding: 5px 12px; border: 1px solid var(--bk-hi, #409d69); border-radius: 4px; background: var(--bk-hi, #409d69); color: #fff; font: inherit; cursor: pointer; }
+        .bk-btn:disabled { opacity: .5; cursor: default; }
+        .bk-btn.bk-plain { background: none; color: inherit; border-color: #bbb; }
+    `;
+
+    function modal(title, ...kids) {
+        const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+        const onKey = e => e.key === 'Escape' && close();
+        const overlay = el('div', {className: 'bk-overlay', onclick: e => e.target === overlay && close()},
+            el('div', {className: 'bk-modal'},
+                el('h3', {textContent: title}), ...kids,
+                el('div', {className: 'bk-row'}, el('span'), el('button', {className: 'bk-btn bk-plain', textContent: 'Close', onclick: close}))));
+        document.addEventListener('keydown', onKey);
+        document.body.append(overlay);
+        return close;
+    }
+
+    const chip = (cls, text, props = {}) => el(props.href ? 'a' : 'button', {className: `bk-chip ${cls}`, ...props}, el('i', {className: 'bk-dot'}), el('span', {textContent: text}));
+
+    // ---------- Readarr ----------
+
+    const rr = (i, path, method = 'GET', body) => req(method, `${i.url.replace(/\/$/, '')}/api/v1/${path}`, {'X-Api-Key': i.key}, body);
+
+    // state: have | wanted | unmonitored | new | nokey | error
+    async function rrStatus(i, info) {
+        if (!i.key) return {state: 'nokey'};
+        const terms = [info.workId && `work:${info.workId}`, info.isbn && `isbn:${info.isbn}`, `${info.title} ${info.author}`].filter(Boolean);
+        try {
+            let found;
+            for (const t of terms) {
+                found = (await rr(i, 'book/lookup?term=' + encodeURIComponent(t)).catch(() => []))?.[0];
+                if (found) break;
+            }
+            if (!found) return {state: 'error', msg: 'Not found in Readarr lookup'};
+            let own = found.id ? found : null;
+            // lookup shows id 0 for books of authors we already have, so check the author's books
+            if (!own && found.author?.id) own = (await rr(i, 'book?authorId=' + found.author.id)).find(b => b.foreignBookId === found.foreignBookId);
+            if (!own) return {state: 'new', lookup: found};
+            if (!own.statistics) own = await rr(i, 'book/' + own.id);
+            return {state: own.statistics?.bookFileCount ? 'have' : own.monitored ? 'wanted' : 'unmonitored', own, lookup: found};
+        } catch (e) {
+            return {state: 'error', msg: e.message};
+        }
+    }
+
+    const rrLink = (i, info, st) => st.own?.titleSlug ? `${i.url.replace(/\/$/, '')}/book/${st.own.titleSlug}` : `${i.url.replace(/\/$/, '')}/add/search?term=${encodeURIComponent(info.isbn ? 'isbn:' + info.isbn : info.title)}`;
+
+    async function rrAdd(i, info, st, f) {
+        const b = st.lookup;
+        const pick = Math.max(0, b.editions.findIndex(e => String(e.foreignEditionId) === String(info.editionId)));
+        return rr(i, 'book', 'POST', {
+            ...b,
+            monitored: true,
+            editions: b.editions.map((e, k) => ({...e, monitored: k === pick})),
+            author: {
+                ...b.author,
+                qualityProfileId: +f.quality.value,
+                metadataProfileId: +f.meta.value,
+                rootFolderPath: f.root.value,
+                monitored: true,
+                monitorNewItems: 'none',
+                tags: f.tags.filter(t => t.checked).map(t => +t.value),
+                addOptions: {monitor: f.monitor.value, booksToMonitor: [b.foreignBookId], searchForMissingBooks: false},
+            },
+            addOptions: {searchForNewBook: f.search.checked},
+        });
+    }
+
+    // one instance block inside the add popup
+    async function instanceBlock(i, info, st, onChange) {
+        const box = el('div', {className: 'bk-sec'}, el('h4', {textContent: `${i.name}: ${LABEL[st.state]}`}));
+        if (st.state !== 'new') {
+            box.append(st.state === 'nokey' ? el('div', {className: 'bk-dim', textContent: 'Add the API key in Settings.'})
+                : st.state === 'error' ? el('div', {className: 'bk-err', textContent: st.msg})
+                : el('a', {href: rrLink(i, info, st), target: '_blank', textContent: 'Open in Readarr'}));
+            return box;
+        }
+
+        try {
+            const [roots, quality, meta, tags] = await Promise.all(['rootfolder', 'qualityprofile', 'metadataprofile', 'tag'].map(p => rr(i, p)));
+            const last = cfg().last[i.id] || {};
+            const f = {
+                root: select(roots.map(r => [r.path, r.path]), last.root || roots[0]?.path),
+                monitor: select(MONITOR, last.monitor || 'none'),
+                quality: select(quality.map(q => [q.id, q.name]), last.quality ?? roots[0]?.defaultQualityProfileId),
+                meta: select(meta.map(m => [m.id, m.name]), last.meta ?? roots[0]?.defaultMetadataProfileId),
+                tags: tags.map(t => el('input', {type: 'checkbox', value: t.id, checked: (last.tags || []).includes(t.id)})),
+                search: el('input', {type: 'checkbox', checked: last.search ?? true}),
+            };
+            const msg = el('div', {className: 'bk-err'});
+            const add = el('button', {className: 'bk-btn', textContent: `Add to ${i.name}`, onclick: async () => {
+                add.disabled = true;
+                msg.textContent = '';
+                try {
+                    await rrAdd(i, info, st, f);
+                    save({last: {...cfg().last, [i.id]: {root: f.root.value, monitor: f.monitor.value, quality: +f.quality.value, meta: +f.meta.value, tags: f.tags.filter(t => t.checked).map(t => +t.value), search: f.search.checked}}});
+                    add.textContent = 'Added';
+                    onChange(i, await rrStatus(i, info));
+                } catch (e) {
+                    msg.textContent = e.message;
+                    add.disabled = false;
                 }
+            }});
+            box.append(
+                field('Root folder', f.root), field('Monitor', f.monitor), field('Quality profile', f.quality), field('Metadata profile', f.meta),
+                tags.length && field('Tags', el('div', {}, ...tags.map((t, k) => el('label', {style: 'margin-right: 10px'}, f.tags[k], ' ' + t.label)))),
+                el('label', {className: 'bk-row'}, f.search, el('span', {textContent: 'Start search for the book'})),
+                msg, add);
+        } catch (e) {
+            box.append(el('div', {className: 'bk-err', textContent: e.message}));
+        }
+        return box;
+    }
+
+    async function addDialog(info, states, onChange) {
+        if (cfg().addMode === 'open') {
+            // old behaviour: open Readarr's own add page for each instance that lacks the book
+            cfg().instances.forEach(i => states[i.id]?.state === 'new' && window.open(rrLink(i, info, {}), '_blank'));
+            return;
+        }
+        const body = el('div', {}, el('div', {className: 'bk-dim', textContent: `${info.title}, ${info.author}`}));
+        modal('Add to Readarr', body);
+        for (const i of cfg().instances) body.append(await instanceBlock(i, info, states[i.id] || {state: 'nokey'}, onChange));
+    }
+
+    // chips for every instance; works on both sites
+    function readarrChips(bar, info) {
+        const states = {};
+        const chips = {};
+        const draw = (i, st) => {
+            states[i.id] = st;
+            const c = chip(st.state === 'new' || st.state === 'nokey' ? 'bk-new' : `bk-${st.state}`, `${i.name}: ${LABEL[st.state]}`, {
+                title: st.msg || 'Readarr',
+                onclick: () => st.state === 'nokey' ? settingsDialog() : st.state === 'error' ? null : addDialog(info, states, draw),
             });
-            if (!isbn) {
-                console.error('ISBN not found');
+            chips[i.id] ? chips[i.id].replaceWith(c) : bar.append(c);
+            chips[i.id] = c;
+        };
+        cfg().instances.forEach(i => {
+            if (!i.key) return draw(i, {state: 'nokey'});
+            chips[i.id] = chip('', `${i.name}: …`);
+            bar.append(chips[i.id]);
+            queue(() => rrStatus(i, info)).then(st => draw(i, st));
+        });
+    }
+
+    // ---------- Auckland Libraries (Vega Discover) ----------
+
+    const vegaHeaders = (v, tok) => ({'iii-customer-domain': 'elgar.ap.iiivega.com', 'iii-host-domain': 'discover.aucklandlibraries.govt.nz', 'api-version': v, ...(tok && {Authorization: 'Bearer ' + tok})});
+    const vega = (path, v = 2, tok, method = 'GET', body) => req(method, VEGA + path, vegaHeaders(v, tok), body);
+
+    const jwt = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; } };
+    const fresh = t => t && jwt(t).exp * 1000 - Date.now() > 30000;
+
+    // Goodreads cannot read Auckland's localStorage, so Auckland pages copy the tokens into script storage
+    function mirrorTokens() {
+        const {bearerToken, refreshToken} = localStorage;
+        if (refreshToken) GM_setValue('al', {bearer: bearerToken, refresh: refreshToken});
+        else GM_deleteValue('al'); // logged out here
+    }
+
+    async function token() {
+        const saved = GM_getValue('al', {});
+        if (fresh(saved.bearer)) return saved.bearer;
+        if (!saved.refresh) return null;
+        try {
+            const r = await req('POST', TOKEN_URL, {'Content-Type': 'application/x-www-form-urlencoded'}, `grant_type=refresh_token&client_id=convergence&refresh_token=${encodeURIComponent(saved.refresh)}`);
+            GM_setValue('al', {bearer: r.access_token, refresh: r.refresh_token || saved.refresh});
+            return r.access_token;
+        } catch {
+            return null;
+        }
+    }
+
+    const locations = memo(() => vega('customer/locations', 1));
+
+    const search = async text => (await vega('search/format-groups', 2, null, 'POST', {searchText: text, searchType: 'everything', pageNum: 0, pageSize: 10, resourceType: 'FormatGroup'})).data;
+
+    const isbnsOf = g => [g.identifiedBy?.isbn, ...(g.materialTabs || []).map(t => t.identifiedBy?.isbn)].flat().filter(Boolean);
+    const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+
+    // ISBN first, then title and author; keep only results that look like the same book, exact ISBN first
+    async function alFind(info) {
+        let found = info.isbn ? await search(info.isbn) : [];
+        if (!found.length) found = await search(`${info.title} ${info.author}`);
+        const name = norm(info.title.split(/[,:(]/)[0]);
+        const last = norm(info.author.split(' ').pop());
+        return found
+            .filter(g => isbnsOf(g).includes(info.isbn) || (norm(g.title).startsWith(name) && norm(g.primaryAgent?.label || '').includes(last)))
+            .sort((a, b) => isbnsOf(b).includes(info.isbn) - isbnsOf(a).includes(info.isbn));
+    }
+
+    async function alMine(tok) {
+        const [holds, checkouts] = await Promise.all([vega('patrons/me/holds', 1, tok), vega('patrons/me/checkouts', 1, tok)]);
+        return {holds, checkouts};
+    }
+
+    // how the book stands in the library, as one chip label
+    function alSummary(groups, mine) {
+        const ids = new Set(groups.map(g => g.id));
+        const co = mine?.checkouts.find(c => ids.has(c.resource?.id));
+        if (co) return ['bk-ok', `Library: checked out, due ${co.dueDate}`];
+        const h = mine?.holds.find(x => ids.has(x.resource?.id));
+        if (h) return ['bk-warn', `Library: on hold, ${h.priority} of ${h.priorityQueueLength}`];
+        const tabs = groups.flatMap(g => g.materialTabs || []).filter(t => t.type === 'physical');
+        if (!tabs.length) return groups.length ? ['bk-warn', 'Library: digital only'] : ['bk-new', 'Library: not found'];
+        return tabs.some(t => t.availability?.status?.general === 'Available') ? ['bk-ok', 'Library: available'] : ['bk-warn', 'Library: all out'];
+    }
+
+    async function placeHold(tok, recordId, pickup) {
+        const me = await vega('patrons/me?listsPrefetch=10&showcasesPrefetch=10', 2, tok);
+        return vega('gates/holds', 1, tok, 'POST', {patronId: String(me.id), recordNumber: recordId, pickupLocation: pickup, recordType: 'b', publicApi: false, borrowByMail: false});
+    }
+
+    async function libDialog(info, onChange) {
+        const body = el('div', {}, el('div', {className: 'bk-dim', textContent: 'Searching Auckland Libraries…'}));
+        modal('Auckland Libraries', body);
+        const tok = await token();
+        const authed = fn => tok ? fn(tok).catch(() => null) : null;
+        try {
+            const [groups, mine, locs, allowed, me] = await Promise.all([
+                alFind(info),
+                authed(alMine),
+                locations(),
+                authed(t => vega('gates/pickup-locations', 1, t)),
+                authed(t => vega('patrons/me?listsPrefetch=10&showcasesPrefetch=10', 2, t)),
+            ]);
+            body.replaceChildren();
+            if (!me) body.append(el('div', {className: 'bk-err'}, 'Not signed in, so no holds. ', el('a', {href: AL, target: '_blank', textContent: 'Open Auckland Libraries'}), ' and log in, then reload this page.'));
+            const pickup = select(locs.filter(l => !allowed || allowed.includes(l.code)).map(l => [l.code, l.name]), cfg().pickup || me?.preferredPickupLocationCode);
+            if (me) body.append(field('Pickup library', pickup));
+            if (!groups.length) body.append(el('div', {}, 'No match. ', el('a', {href: `${AL}/search?query=${encodeURIComponent(info.title)}`, target: '_blank', textContent: 'Search Auckland Libraries'})));
+            groups.slice(0, 6).forEach(g => body.append(groupBlock(g, info, tok && me, mine, pickup, onChange)));
+        } catch (e) {
+            body.replaceChildren(el('div', {className: 'bk-err', textContent: e.message}));
+        }
+    }
+
+    function groupBlock(g, info, signed, mine, pickup, onChange) {
+        const exact = isbnsOf(g).includes(info.isbn);
+        const box = el('div', {className: 'bk-sec'}, el('h4', {textContent: `${g.title}`}),
+            el('div', {className: 'bk-dim', textContent: [g.primaryAgent?.label, g.publicationDate, exact && 'matches this ISBN'].filter(Boolean).join(' · ')}));
+        for (const tab of g.materialTabs || []) {
+            box.append(el('div', {className: 'bk-dim', textContent: `${tab.name}: ${tab.availability?.status?.general || ''}`}));
+            if (tab.type !== 'physical') {
+                const url = tab.availability?.urls?.[0];
+                if (url) box.append(el('a', {href: url, target: '_blank', textContent: 'Open in Libby'}));
+                continue;
             }
-            return isbn;
-        }
-
-        // Create a custom search button with an image
-        function createSearchButton(isbn) {
-            const span = document.createElement('span');
-            const button = document.createElement('a');
-            button.href = `https://addarr.daserve.in/open.php?query=isbn:${isbn}&service=readarr`;
-
-            // Placeholder for search image
-            const img = document.createElement('img');
-            img.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAB/lBMVEUAAADr6urr6+vj4uLf3t7T0tLs7Ozk5OTo6Ojh4ODa2dnMysq9u7vl5eXl5eXo6Ojm5eXm5eXa2dnEwsLDwcHt7e3o6Ojo6Ojf3t7f39/Ny8vs7Ozk5OTg4ODh4ODh4eHg39/e3t7Z2Ni+vLzg4ODg39+OIiLu7u7s7OxEPDxIOzt6dHTV1NTRz8+VkJCuq6tjXFxMRERGPT3S0dHezc19eHh5KSmPJCTOra2hhISHgoJORkZOPj7t6+vk4+Pm3Nzk2dnf0tLbxsbPvr7Qr6+KhYWGgICOcXGxbGyIampvaWmtZGRHPz97KCiAJyd9JyeCJibn39/d3NzZ2Njj1tbVv7/Rt7fIoaG2d3dvaGivZ2eFZmasYWF/YGBfWVmmVlZ4VlZcVVWjTk5iS0ufR0dRQ0NcPT1MOztOOjqSKyvm5ubk5OTb29vXysrEw8PYwMDMvLzUubnLpaXHnp7DmprAkJCujY2sjY2Mhoa6hYW6f3+5fn6nfn6WdHSGYWGRXl6oW1tnT0+iTEygSUlgR0eVQ0ObPT1VOztSOzuQNjZgNjZ4Li50KiqMIyPo4eHd29va0NDDqanJqKjApKSUjo6+ioqog4OGgYGkenqbdnazcHBvamqqXl6EXV19W1uPVFSQU1OjUFBzTk5VQ0ORPDyZOTmVMTGKLy9+LS1uLS3eFpazAAAAJnRSTlMA9+29fSby49GSLiMH8vDTvbhKIBz819RaWCv44ZWGhYNXLAmHhyzB1uoAAAKQSURBVDjLdZN1W+NAEMa3LhTaQnGHu+w2TWppqUKNliv04HB3d3eXwzl3d/mWlxSaHrS8f+SZZ/a3OzN55gWsiqUZEp4oMVHEy80skoEYZeWJuQiGhbjpdxJuHAv4HFhG6rSaylaNVkeNQQ7/GpKiFCLSrjcY1TiuNhr0AQIJFaroebIY1fsdzt2KZWtjY/lSRb/TYH+M0pLZ+/JUyhw6ss3UlkJapbU+23FIQ6Smqa7qKxHZiwd98D81tuO9BFJc9sEXTpjxTg9zGxFTU/XhVzyfcE2dkB+ej4NWdjefeU0Nky+61LS6tE8aTF7r2wM74tBPyPIgOWhzudwe7/Nvwwww0vPU63G7XJuDBLwrA1Jx2euRL20ti83TDY+aOp3fg7O1ptn5l+/aPg8HxuRFIINL6od+Y5hl9LBvbXqyM2hqatn7OWrBsJMhPcUtBBKkc3wcwK5Utb3dEYm7tww6lAt4UGt80x1JWs7+WCJxx4ZRC3lABDXqhR0sovMaNmxrVmugCCTCVtz6gc2WRIF75XglTLoEOm4B3tMAU2K+KgpURwGmRE64yY34wCumSWZMw9ZOPKAqSI8pAZnMj/rBZu8/YMOHB3qSmwmk6WWBkZJ4wNmwfVwsBbICSAyexwP+OiiYXwxAAgf5T6svbgIXNacriCMIL0x2nRnvWVjbH2UKn9CfX3vriz24uf5yYYBAgYhevN1nmtu3YF8PMUvfnKmpHe+ikFIAwlKlQcIcOrb53OUD3QN9VveM7ShkJlPFKezap6M6v8HZX7G0ut6yukyvvcM/geTJgJVKkY2IQMQ4Dr2dQkJlSoz1KMZ6lbT1yHHaegJwXQkF8qh5xflZIEYyaSFt/6SkHJ4kQxq1/z/rcLf5qTds3gAAAABJRU5ErkJggg=='; // Add your base64 image data for the search icon here
-            img.alt = 'Search in Readarr';
-            img.style.width = '20px';
-            img.style.height = '20px';
-            button.appendChild(img);
-
-            span.appendChild(button);
-            return span;
-        }
-
-        // Create an error badge with an image
-        function createErrorBadge() {
-            const span = document.createElement('span');
-            const img = document.createElement('img');
-            img.src = 'data:image/webp;base64,UklGRk4DAABXRUJQVlA4TEEDAAAvMUAMEI/kqJEkR4rZXTDLH8odiXt5b5MG5EiSJCmeu8uNFLwx9FcIEfgxHY4jSXKUnMMU/HcGnOCltSyHkSSrSt/HEyNqMiGI74pswO53lyRJRGIcz9Hm2kiSZ0/J9toSiZGIj49DB5Wfn2tXyb69e3cJguCD4MAPQfBDsCAChQExUFgwItiwIwJBgxVBEKyGtAgmRMq0iLwRbALBA4ULahjoKViDGBTDMUrEOCYGTgIhzvwHUCXz3zIKBzSC+Y9AIxBEoJoa/yLGhvH8em1JIpZWz/Vn/WpM15gsBobBeH2+GN14fj8ZjV6CMgyTgCKIKcMg0bYtQ5Jej21PZJaNtm3bGttsW5Hlql9Wxsv4ghcR/XfgRpITde8UcIEMPW/ghinj+0CLQx21UY9dI+UJVXf1vgSiODewTG7Dz8G2cqfOTKw5y9v6f8NhBlexM/i8WedmCLtqRt/CSQxRKaLpRgdD2tE0CZQSVo4+9PiZBQe7f0FWUATLLTZmyap1RTAI5qqYZasF05GDuQomwRXzoEzWtlzFpFitQrp4q/ChhYm09vjmjZuK1pjILR+haKNn0CNe2/rtMqJztzbEK+uGM66MJEwjtrpx99KFixfurDOhfbOQNPjWpwZGYtzP16W7YhA1ft7hcdh0MHkgxwjED77VMpmguh97MOBmMkHucaA2JhfUDkvlDI/7KFD54rAThzsW4Bzu0GRD76wn2aD6KMkGRTzy4bHjQWjYNTSILt1BQteQuGcFut0CLt/BLniQuG8F3nARsM8+UuFqnNYeXr96jR6t4VTTpTOUnxcZ+cuuXieTbFffm3LZKn8F7bLVDtTvZkSYN2vehPqJexDoTw16RXQbtaKavxCHEQfqXruMvdccYxDnR++acHfneUUoNb8/5kYGpgIIPbiSNyEUmIJCdp9iEuL/s6dPlHr2X5wQPXBq8DzhaysTj7W8xUWtXyBWknSrspJuBVIm8btQKSdNTQOYYF5GYs8LQ/6FtK7ANOY/9visKNDzRVgGTwPNNFnobqaAUrgO6vsIroNSNWPvcR2UwVViB35MtJe7TN8GylnePvgPjjMGxzK+C7Q43FkfKeoEveHqrr7X4k6QAwA='; // Add your base64 image data for the error icon here
-            img.alt = 'ISBN not found';
-            img.style.width = '20px';
-            img.style.height = '20px';
-            img.title = 'ISBN not found'; // Tooltip
-            span.appendChild(img);
-            return span;
-        }
-
-        // Append the element next to the specified badge
-        function appendElementAfterBadge(element) {
-            const badge = document.querySelector('.ContributorLink__badge.ContributorLink__badge--medium');
-            if (badge) {
-                badge.parentNode.insertBefore(element, badge.nextSibling);
-                console.log('Element appended after badge');
-            } else {
-                console.error('Badge element not found');
+            for (const ed of tab.editions || []) {
+                const held = mine?.holds.some(h => h.recordId === ed.recordId);
+                const btn = el('button', {className: 'bk-btn', textContent: held ? 'On hold' : 'Place hold', disabled: !signed || held, onclick: async () => {
+                    btn.disabled = true;
+                    btn.textContent = 'Placing…';
+                    try {
+                        await placeHold(await token(), ed.recordId, pickup.value);
+                        save({pickup: pickup.value});
+                        btn.textContent = 'On hold';
+                        onChange?.();
+                    } catch (e) {
+                        btn.disabled = false;
+                        btn.textContent = 'Place hold';
+                        btn.after(el('div', {className: 'bk-err', textContent: e.message}));
+                    }
+                }});
+                box.append(el('div', {className: 'bk-row'}, el('span', {textContent: [ed.edition, ed.publicationDate, ed.availabilityStatus].filter(Boolean).join(' · ') || ed.recordId}), btn));
             }
         }
+        return box;
+    }
 
-        // Main function to set up the script
-        function setup() {
-            const isbn = getISBN();
-            if (isbn) {
-                const searchButton = createSearchButton(isbn);
-                appendElementAfterBadge(searchButton);
-            } else {
-                const errorBadge = createErrorBadge();
-                appendElementAfterBadge(errorBadge);
+    async function libChip(bar, info) {
+        const c = chip('bk-new', 'Library: …', {onclick: () => libDialog(info, refresh)});
+        bar.append(c);
+        const refresh = async () => {
+            try {
+                const tok = await token();
+                const [groups, mine] = await Promise.all([alFind(info), tok ? alMine(tok).catch(() => null) : null]);
+                const [cls, text] = alSummary(groups, mine);
+                c.className = `bk-chip ${cls}`;
+                c.lastChild.textContent = mine ? text : text + ' (sign in)';
+            } catch (e) {
+                c.className = 'bk-chip bk-error';
+                c.lastChild.textContent = 'Library: error';
+                c.title = e.message;
             }
-        }
+        };
+        refresh();
+    }
 
-        setup();
+    // ---------- settings ----------
+
+    function settingsDialog() {
+        const c = cfg();
+        const rows = c.instances.map(i => {
+            const f = {name: el('input', {value: i.name}), url: el('input', {value: i.url}), key: el('input', {type: 'password', value: i.key, placeholder: 'API key'})};
+            const out = el('span', {className: 'bk-dim'});
+            const test = el('button', {className: 'bk-btn bk-plain', textContent: 'Test', onclick: async () => {
+                out.textContent = '…';
+                try { out.textContent = 'OK, ' + (await rr({url: f.url.value, key: f.key.value}, 'system/status')).version; } catch (e) { out.textContent = e.message; }
+            }});
+            return {i, f, node: el('div', {className: 'bk-sec'}, el('h4', {textContent: i.id}), field('Name', f.name), field('Base URL, with its path', f.url), field('API key', f.key), el('div', {className: 'bk-row'}, test, out))};
+        });
+        const mode = select([['popup', 'Popup with all options'], ['open', 'Open Readarr add page']], c.addMode);
+        const close = modal('Settings', ...rows.map(r => r.node), field('Add book', mode),
+            el('div', {className: 'bk-row'},
+                el('button', {className: 'bk-btn', textContent: 'Save', onclick: () => {
+                    save({addMode: mode.value, instances: rows.map(r => ({id: r.i.id, name: r.f.name.value, url: r.f.url.value.trim(), key: r.f.key.value.trim()}))});
+                    close();
+                    location.reload();
+                }}),
+                el('button', {className: 'bk-btn bk-plain', textContent: 'Forget Auckland login', onclick: () => { GM_deleteValue('al'); }})));
+    }
+
+    // ---------- Goodreads ----------
+
+    async function grInfo() {
+        const id = location.pathname.match(/show\/(\d+)/)[1];
+        let text = document.getElementById('__NEXT_DATA__').textContent;
+        let state = JSON.parse(text).props.pageProps.apolloState;
+        let key = Object.keys(state.ROOT_QUERY).find(k => k.startsWith('getBookByLegacyId') && k.includes(`"${id}"`));
+        if (!key) {
+            // client-side navigation leaves the old page data behind
+            text = (await (await fetch(location.href)).text()).match(/id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s)[1];
+            state = JSON.parse(text).props.pageProps.apolloState;
+            key = Object.keys(state.ROOT_QUERY).find(k => k.startsWith('getBookByLegacyId'));
+        }
+        const book = state[state.ROOT_QUERY[key].__ref];
+        return {
+            title: book.title,
+            author: state[book.primaryContributorEdge.node.__ref].name,
+            isbn: book.details.isbn13 || book.details.isbn,
+            editionId: String(book.legacyId),
+            workId: String(state[book.work.__ref].legacyId),
+        };
+    }
+
+    async function renderGoodreads() {
+        const m = location.pathname.match(/show\/(\d+)/);
+        const old = document.querySelector('.bk-bar');
+        if (!m || old?.dataset.book === m[1]) return;
+        const anchor = document.querySelector('.BookPageMetadataSection__contributor');
+        if (!anchor) return;
+        old?.remove();
+        const bar = el('div', {className: 'bk-bar'});
+        bar.dataset.book = m[1];
+        anchor.after(bar);
+        try {
+            const info = await grInfo();
+            readarrChips(bar, info);
+            libChip(bar, info);
+        } catch (e) {
+            bar.append(chip('bk-error', 'Readarr: could not read book data', {title: e.message}));
+        }
+    }
+
+    // ---------- Auckland Libraries pages ----------
+
+    const alDetail = memo(id => vega('search/format-groups/' + id, 2));
+    const alInfo = g => ({
+        title: g.title.split(/[,/:]/)[0].trim(),
+        author: (g.primaryAgent?.label || '').split(',').slice(0, 2).reverse().join(' ').replace(/\(.*?\)|[\d-]/g, '').replace(/\s+/g, ' ').trim(),
+        isbn: isbnsOf(g).find(x => x.length === 13),
     });
+
+    async function renderAuckland() {
+        for (const a of document.querySelectorAll('a[href*="/search/card?id="][href*="entityType=FormatGroup"]')) {
+            const head = a.closest('h1, h2, h3, h4, h5');
+            if (!head || head.nextElementSibling?.classList.contains('bk-bar')) continue;
+            const bar = el('div', {className: 'bk-bar bk-al'});
+            head.after(bar);
+            queue(() => alDetail(new URL(a.href).searchParams.get('id'))).then(g => readarrChips(bar, alInfo(g))).catch(() => bar.remove());
+        }
+        // detail page has the title without a link
+        const title = document.querySelector('app-format-group-card-header h2.title');
+        const id = new URLSearchParams(location.search).get('id');
+        if (title && id && !title.nextElementSibling?.classList.contains('bk-bar')) {
+            const bar = el('div', {className: 'bk-bar bk-al'});
+            title.after(bar);
+            alDetail(id).then(g => readarrChips(bar, alInfo(g))).catch(() => bar.remove());
+        }
+    }
+
+    // ---------- start ----------
+
+    document.head.append(el('style', {textContent: CSS}));
+    GM_registerMenuCommand('Settings', settingsDialog);
+    GM_registerMenuCommand('Forget Auckland login', () => GM_deleteValue('al'));
+
+    // both sites are single page apps, so keep checking after changes
+    let timer;
+    if (!GR) { mirrorTokens(); setInterval(mirrorTokens, 60000); }
+    const tick = GR ? renderGoodreads : renderAuckland;
+    new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(tick, 300); }).observe(document.body, {childList: true, subtree: true});
+    tick();
 })();
