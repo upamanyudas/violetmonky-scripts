@@ -2,7 +2,7 @@
 // @name         Readarr Search Goodreads
 // @icon         data:image/png;base64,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
 // @namespace    https://github.com/upamanyudas/violetmonky-scripts
-// @version      1.0
+// @version      1.1
 // @description  Readarr status and add on Goodreads and Auckland Libraries. Auckland Libraries availability, holds and checkouts on Goodreads.
 // @author       Upamanyu Das
 // @match        https://www.goodreads.com/book/show/*
@@ -18,6 +18,12 @@
 
 /*
  * Changelog
+ *
+ * 1.1
+ *  - Fixed popup links and checkboxes not working
+ *  - Readarr lookup tries Goodreads work and edition ids first, then ISBN, then title; hover a chip to see what matched
+ *  - Readarr chips on Auckland Libraries holds and checkouts pages
+ *  - Chip icons, and chips and popups follow the page theme, including dark
  *
  * 1.0
  *  - Fixed Goodreads: new page layout, ISBN read from page data, falls back to title and author
@@ -99,41 +105,61 @@
         };
     };
 
+    const ACCENT = GR ? '#409d69' : '#00798c';
+    const SOFT = 'color-mix(in srgb, currentColor 28%, transparent)';
+
+    // colours come from the page, so dark themes work without extra code
     const CSS = `
-        .bk-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; font-size: 13px; line-height: 1.2;
-            --bk-fg: #382110; --bk-line: #d6d0c4; --bk-bg: #fff; --bk-hi: #409d69; }
-        .bk-bar.bk-al { --bk-fg: #2f4a66; --bk-line: #2f4a66; --bk-hi: #00798c; }
+        .bk-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; font-size: 13px; line-height: 1.2; letter-spacing: normal; }
+        .bk-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid ${SOFT}; border-radius: 16px;
+            background: transparent; color: inherit; font: inherit; letter-spacing: normal; text-transform: none; cursor: pointer; text-decoration: none; white-space: nowrap; }
+        .bk-chip:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; text-decoration: none; }
         .bk-al .bk-chip { border-radius: 4px; }
-        .bk-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--bk-line); border-radius: 16px;
-            background: var(--bk-bg); color: var(--bk-fg); font: inherit; cursor: pointer; text-decoration: none; white-space: nowrap; }
-        .bk-chip:hover { border-color: var(--bk-hi); color: var(--bk-fg); text-decoration: none; }
-        .bk-dot { width: 8px; height: 8px; border-radius: 50%; background: #999; }
-        .bk-have .bk-dot, .bk-ok .bk-dot { background: #409d69; }
-        .bk-wanted .bk-dot, .bk-warn .bk-dot { background: #e0a100; }
-        .bk-error .bk-dot { background: #c0392b; }
-        .bk-overlay { position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
-        .bk-modal { background: #fff; color: #222; width: min(620px, 94vw); max-height: 86vh; overflow: auto; border-radius: 8px; padding: 18px 20px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, .3); font-size: 14px; line-height: 1.4; }
-        .bk-modal h3 { margin: 0 0 10px; font-size: 18px; }
-        .bk-modal h4 { margin: 0 0 6px; font-size: 15px; }
-        .bk-sec { border-top: 1px solid #e5e5e5; padding: 12px 0; }
+        .bk-ico { display: inline-flex; opacity: .75; }
+        .bk-have .bk-ico, .bk-ok .bk-ico { color: #2e9e5b; opacity: 1; }
+        .bk-wanted .bk-ico, .bk-warn .bk-ico { color: #d99a00; opacity: 1; }
+        .bk-error .bk-ico { color: #d64545; opacity: 1; }
+        .bk-overlay { --bk-hi: ${ACCENT}; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, .5); display: flex; align-items: center; justify-content: center; }
+        .bk-modal { width: min(620px, 94vw); max-height: 86vh; overflow: auto; border-radius: 8px; padding: 18px 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .35); font-size: 14px; line-height: 1.4; }
+        .bk-modal h3 { margin: 0 0 10px; font-size: 18px; color: inherit; }
+        .bk-modal h4 { margin: 0 0 6px; font-size: 15px; color: inherit; }
+        .bk-sec { border-top: 1px solid ${SOFT}; padding: 12px 0; }
         .bk-field { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
-        .bk-field span { font-size: 12px; color: #666; }
-        .bk-field input, .bk-field select, .bk-modal select { padding: 5px 7px; border: 1px solid #bbb; border-radius: 4px; font: inherit; }
+        .bk-field span, .bk-dim { font-size: 12px; opacity: .7; }
+        .bk-modal input:not([type=checkbox]), .bk-modal select { padding: 5px 7px; border: 1px solid ${SOFT}; border-radius: 4px; background: transparent; color: inherit; font: inherit; }
         .bk-row { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
         .bk-row > span { flex: 1; }
-        .bk-dim { color: #777; font-size: 12px; }
-        .bk-err { color: #c0392b; margin: 6px 0; }
-        .bk-btn { padding: 5px 12px; border: 1px solid var(--bk-hi, #409d69); border-radius: 4px; background: var(--bk-hi, #409d69); color: #fff; font: inherit; cursor: pointer; }
+        .bk-err { color: #d64545; margin: 6px 0; }
+        .bk-btn { padding: 5px 12px; border: 1px solid var(--bk-hi); border-radius: 4px; background: var(--bk-hi); color: #fff; font: inherit; cursor: pointer; }
         .bk-btn:disabled { opacity: .5; cursor: default; }
-        .bk-btn.bk-plain { background: none; color: inherit; border-color: #bbb; }
+        .bk-btn.bk-plain { background: none; color: inherit; border-color: ${SOFT}; }
     `;
+
+    const ICON = {
+        book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        audio: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+        library: '<path d="M3 21h18"/><path d="M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="M2 10l10-7 10 7z"/>',
+    };
+    const icon = name => el('span', {className: 'bk-ico', innerHTML: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`});
+
+    // first solid background up the tree, and the text colour, to dress the popup like the page
+    function pageTheme() {
+        let bg = 'rgb(255, 255, 255)';
+        for (let e = document.body; e; e = e.parentElement) {
+            const c = getComputedStyle(e).backgroundColor;
+            if (!/transparent|, 0\)$/.test(c)) { bg = c; break; }
+        }
+        const [r, g, b] = bg.match(/[\d.]+/g).map(Number);
+        return {bg, fg: getComputedStyle(document.body).color, dark: (0.299 * r + 0.587 * g + 0.114 * b) / 255 < .5};
+    }
 
     function modal(title, ...kids) {
         const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
         const onKey = e => e.key === 'Escape' && close();
-        const overlay = el('div', {className: 'bk-overlay', onclick: e => e.target === overlay && close()},
-            el('div', {className: 'bk-modal'},
+        const {bg, fg, dark} = pageTheme();
+        const overlay = el('div', {className: 'bk-overlay', onclick: e => { if (e.target === overlay) close(); }}, // returning false would cancel clicks inside
+            el('div', {className: 'bk-modal', style: `background: ${bg}; color: ${fg}; color-scheme: ${dark ? 'dark' : 'light'}`},
                 el('h3', {textContent: title}), ...kids,
                 el('div', {className: 'bk-row'}, el('span'), el('button', {className: 'bk-btn bk-plain', textContent: 'Close', onclick: close}))));
         document.addEventListener('keydown', onKey);
@@ -141,29 +167,36 @@
         return close;
     }
 
-    const chip = (cls, text, props = {}) => el(props.href ? 'a' : 'button', {className: `bk-chip ${cls}`, ...props}, el('i', {className: 'bk-dot'}), el('span', {textContent: text}));
+    const chip = (cls, text, props = {}, name = 'book') => el(props.href ? 'a' : 'button', {className: `bk-chip ${cls}`, ...props}, icon(name), el('span', {textContent: text}));
 
     // ---------- Readarr ----------
 
     const rr = (i, path, method = 'GET', body) => req(method, `${i.url.replace(/\/$/, '')}/api/v1/${path}`, {'X-Api-Key': i.key}, body);
 
     // state: have | wanted | unmonitored | new | nokey | error
+    // Goodreads ids first (exact work and edition), then ISBN, then title and author
     async function rrStatus(i, info) {
         if (!i.key) return {state: 'nokey'};
-        const terms = [info.workId && `work:${info.workId}`, info.isbn && `isbn:${info.isbn}`, `${info.title} ${info.author}`].filter(Boolean);
+        const terms = [
+            info.workId && ['Goodreads work', `work:${info.workId}`],
+            info.editionId && ['Goodreads edition', `edition:${info.editionId}`],
+            info.isbn && ['ISBN', `isbn:${info.isbn}`],
+            ['title', `${info.title} ${info.author}`],
+        ].filter(Boolean);
         try {
-            let found;
-            for (const t of terms) {
-                found = (await rr(i, 'book/lookup?term=' + encodeURIComponent(t)).catch(() => []))?.[0];
+            let found, via, term;
+            for ([via, term] of terms) {
+                const hits = await rr(i, 'book/lookup?term=' + encodeURIComponent(term)).catch(() => []);
+                found = hits.find(b => String(b.foreignBookId) === info.workId) || hits[0];
                 if (found) break;
             }
             if (!found) return {state: 'error', msg: 'Not found in Readarr lookup'};
             let own = found.id ? found : null;
             // lookup shows id 0 for books of authors we already have, so check the author's books
             if (!own && found.author?.id) own = (await rr(i, 'book?authorId=' + found.author.id)).find(b => b.foreignBookId === found.foreignBookId);
-            if (!own) return {state: 'new', lookup: found};
+            if (!own) return {state: 'new', lookup: found, via};
             if (!own.statistics) own = await rr(i, 'book/' + own.id);
-            return {state: own.statistics?.bookFileCount ? 'have' : own.monitored ? 'wanted' : 'unmonitored', own, lookup: found};
+            return {state: own.statistics?.bookFileCount ? 'have' : own.monitored ? 'wanted' : 'unmonitored', own, lookup: found, via};
         } catch (e) {
             return {state: 'error', msg: e.message};
         }
@@ -255,16 +288,16 @@
         const chips = {};
         const draw = (i, st) => {
             states[i.id] = st;
-            const c = chip(st.state === 'new' || st.state === 'nokey' ? 'bk-new' : `bk-${st.state}`, `${i.name}: ${LABEL[st.state]}`, {
-                title: st.msg || 'Readarr',
+            const c = chip(`bk-${st.state}`, `${i.name}: ${LABEL[st.state]}`, {
+                title: st.msg || (st.lookup ? `Matched by ${st.via}: ${st.lookup.title}, ${st.lookup.author?.authorName || ''}` : 'Readarr'),
                 onclick: () => st.state === 'nokey' ? settingsDialog() : st.state === 'error' ? null : addDialog(info, states, draw),
-            });
+            }, i.id === 'audio' ? 'audio' : 'book');
             chips[i.id] ? chips[i.id].replaceWith(c) : bar.append(c);
             chips[i.id] = c;
         };
         cfg().instances.forEach(i => {
             if (!i.key) return draw(i, {state: 'nokey'});
-            chips[i.id] = chip('', `${i.name}: …`);
+            chips[i.id] = chip('', `${i.name}: …`, {}, i.id === 'audio' ? 'audio' : 'book');
             bar.append(chips[i.id]);
             queue(() => rrStatus(i, info)).then(st => draw(i, st));
         });
@@ -396,7 +429,7 @@
     }
 
     async function libChip(bar, info) {
-        const c = chip('bk-new', 'Library: …', {onclick: () => libDialog(info, refresh)});
+        const c = chip('bk-new', 'Library: …', {onclick: () => libDialog(info, refresh)}, 'library');
         bar.append(c);
         const refresh = async () => {
             try {
@@ -489,21 +522,37 @@
         isbn: isbnsOf(g).find(x => x.length === 13),
     });
 
-    async function renderAuckland() {
+    // one bar per heading; the key tells when React reused the element for another item
+    function barFor(head, key) {
+        if (head.dataset.bk === key) return null;
+        head.dataset.bk = key;
+        if (head.nextElementSibling?.classList.contains('bk-bar')) head.nextElementSibling.remove();
+        const bar = el('div', {className: 'bk-bar bk-al', onclick: e => e.stopPropagation()}); // cards and rows open details on click
+        head.after(bar);
+        return bar;
+    }
+
+    const myList = memo(kind => token().then(t => vega(kind === 'hold' ? 'patrons/me/holds?placedHoldIds=' : 'patrons/me/checkouts', 1, t)));
+
+    function renderAuckland() {
+        const show = (bar, groupId) => bar && queue(() => alDetail(groupId)).then(g => readarrChips(bar, alInfo(g))).catch(() => bar.remove());
+
+        // search results: titles link to the format group
         for (const a of document.querySelectorAll('a[href*="/search/card?id="][href*="entityType=FormatGroup"]')) {
             const head = a.closest('h1, h2, h3, h4, h5');
-            if (!head || head.nextElementSibling?.classList.contains('bk-bar')) continue;
-            const bar = el('div', {className: 'bk-bar bk-al'});
-            head.after(bar);
-            queue(() => alDetail(new URL(a.href).searchParams.get('id'))).then(g => readarrChips(bar, alInfo(g))).catch(() => bar.remove());
+            const id = new URL(a.href).searchParams.get('id');
+            if (head) show(barFor(head, id), id);
         }
         // detail page has the title without a link
         const title = document.querySelector('app-format-group-card-header h2.title');
         const id = new URLSearchParams(location.search).get('id');
-        if (title && id && !title.nextElementSibling?.classList.contains('bk-bar')) {
-            const bar = el('div', {className: 'bk-bar bk-al'});
-            title.after(bar);
-            alDetail(id).then(g => readarrChips(bar, alInfo(g))).catch(() => bar.remove());
+        if (title && id) show(barFor(title, id), id);
+
+        // account portal: holds and checkouts only know their own ids, the lists map them to format groups
+        for (const t of document.querySelectorAll('[data-automation-id^="hold-item-title-"], [data-automation-id^="checkout-item-title-"]')) {
+            const [, kind, itemId] = t.dataset.automationId.match(/^(hold|checkout)-item-title-(\d+)$/) || [];
+            const bar = kind && barFor(t, t.dataset.automationId);
+            if (bar) myList(kind).then(list => show(bar, list.find(x => String(x.id) === itemId).resource.id)).catch(() => bar.remove());
         }
     }
 
