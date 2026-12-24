@@ -26,6 +26,7 @@
  *  - Readarr and library chips on Hardcover book pages and lists
  *  - Goodreads and Hardcover links beside the chips
  *  - Chips on Auckland Libraries saved lists
+ *  - Fewer lookups: a book page spends at most one, remembered; the full lookup runs only on click
  *
  * 1.2
  *  - Fixed add failing with "editions is undefined"
@@ -249,11 +250,39 @@
         }
     };
 
+    const owned = (b, via) => ({state: b.s, own: {titleSlug: b.slug}, via});
+
+    // what Readarr calls a book, learnt from a lookup and kept, so later loads cost no calls
+    const aliasKey = info => info.editionId || info.hc || info.isbn || `${info.title}|${info.author}`;
+    const remember = (info, b) => {
+        const alias = b ? {w: String(b.foreignBookId), k: slim(b).k} : null; // null: nothing found
+        GM_setValue('alias', {...GM_getValue('alias', {}), [aliasKey(info)]: alias});
+        return alias;
+    };
+    // shared by the instances, so one ISBN lookup per book
+    const learning = {};
+    const learn = (i, info) => learning[aliasKey(info)] ||= rr(i, 'book/lookup?term=isbn:' + info.isbn).then(hits => remember(info, hits[0])).catch(() => null);
+
     // state: have | wanted | unmonitored | new | nokey | error
-    // exact=false trusts the cached list only, so a list of books costs no lookups; a miss is shown as new and unchecked
-    // exact=true looks the book up: Goodreads ids first (exact work and edition), then ISBN, then title and author
-    async function rrStatus(i, info, exact) {
+    // from the library list; only a book page may spend a lookup on a miss
+    async function rrStatus(i, info, page) {
         if (!i.key) return {state: 'nokey'};
+        try {
+            const books = await library(i);
+            const hit = inLibrary(books, info);
+            if (hit) return owned(hit, 'library list');
+            let alias = GM_getValue('alias', {})[aliasKey(info)];
+            if (alias === undefined && page && info.isbn) alias = await learn(i, info);
+            const known = alias && books.find(b => b.w === alias.w || sameBook(b.k, alias.k));
+            return known ? owned(known, 'ISBN') : {state: 'new', approx: true};
+        } catch (e) {
+            return {state: 'error', msg: e.message};
+        }
+    }
+
+    // full lookup, on click: adding needs Readarr's own record
+    // Goodreads ids first (exact work and edition), then ISBN, then title and author
+    async function rrFind(i, info) {
         const terms = [
             info.workId && ['Goodreads work', `work:${info.workId}`],
             info.editionId && ['Goodreads edition', `edition:${info.editionId}`],
@@ -261,10 +290,9 @@
             ['title', `${info.title} ${info.author}`],
         ].filter(Boolean);
         try {
-            const books = await library(i).catch(e => exact ? [] : Promise.reject(e));
+            const books = await library(i).catch(() => []);
             const hit = inLibrary(books, info);
-            if (hit) return {state: hit.s, own: {titleSlug: hit.slug}, via: 'library list'};
-            if (!exact) return {state: 'new', approx: true};
+            if (hit) return owned(hit, 'library list');
             const key = bookKey(info.title, info.author);
             let found, via, term;
             for ([via, term] of terms) {
@@ -278,9 +306,9 @@
             }
             if (!found) return {state: 'error', msg: 'Not found in Readarr lookup'};
             // it may be in the library under the other catalogue's id
-            const {w, k} = slim(found);
+            const {w, k} = remember(info, found);
             const mine = books.find(b => b.w === w || sameBook(b.k, k));
-            if (mine) return {state: mine.s, own: {titleSlug: mine.slug}, lookup: found, via};
+            if (mine) return {...owned(mine, via), lookup: found};
             let own = found.id ? found : null;
             // lookup shows id 0 for books of authors we already have, so check the author's books
             if (!own && found.author?.id) own = (await rr(i, 'book?authorId=' + found.author.id)).find(b => b.foreignBookId === found.foreignBookId);
@@ -370,7 +398,7 @@
                     save({last: {...cfg().last, [i.id]: {root: f.root.value, monitor: f.monitor.value, newItems: f.newItems.value, quality: +f.quality.value, meta: +f.meta.value, tags: f.tags.filter(t => t.checked).map(t => +t.value), search: f.search.checked}}});
                     add.textContent = 'Added';
                     dropLibrary(i);
-                    onChange(i, await rrStatus(i, info, true));
+                    onChange(i, await rrStatus(i, info));
                 } catch (e) {
                     msg.textContent = e.message;
                     add.disabled = false;
@@ -400,7 +428,7 @@
         for (const i of cfg().instances) {
             let st = states[i.id] || {state: 'nokey'};
             if (st.approx) {
-                st = await rrStatus(i, info, true);
+                st = await rrFind(i, info);
                 onChange(i, st);
             }
             body.append(await instanceBlock(i, info, st, onChange));
@@ -415,8 +443,8 @@
         if (!HC) link('hardcover', 'Hardcover', `https://hardcover.app/search?q=${encodeURIComponent(info.isbn || text)}`);
     }
 
-    // chips for every instance, then links. exact=false for lists: no lookups, see rrStatus
-    function readarrChips(bar, info, exact) {
+    // chips for every instance, then links. page=true on a book's own page, see rrStatus
+    function readarrChips(bar, info, page) {
         const states = {};
         const chips = {};
         const draw = (i, st) => {
@@ -433,7 +461,7 @@
             if (!i.key) return draw(i, {state: 'nokey'});
             chips[i.id] = chip('', `${i.name}: …`, {}, i.id === 'audio' ? 'audio' : 'book');
             bar.append(chips[i.id]);
-            queue(() => rrStatus(i, info, exact)).then(st => draw(i, st));
+            queue(() => rrStatus(i, info, page)).then(st => draw(i, st));
         });
         linkChips(bar, info);
     }
@@ -784,7 +812,7 @@
     document.head.append(el('style', {textContent: CSS}));
     GM_registerMenuCommand('Settings', settingsDialog);
     GM_registerMenuCommand('Forget Auckland login', () => GM_deleteValue('al'));
-    GM_registerMenuCommand('Refresh Readarr library cache', () => { cfg().instances.forEach(dropLibrary); location.reload(); });
+    GM_registerMenuCommand('Refresh Readarr library cache', () => { cfg().instances.forEach(dropLibrary); GM_deleteValue('alias'); location.reload(); });
 
     // all three sites are single page apps, so keep checking after changes
     let timer;
