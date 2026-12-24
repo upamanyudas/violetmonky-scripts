@@ -694,9 +694,12 @@
     // ---------- Auckland Libraries pages ----------
 
     const alDetail = memo(id => vega('search/format-groups/' + id, 2));
+    const alTitle = t => t.split(/\s\/\s/)[0].trim();
+    // "Surname, Name, 1920-1986" to "Name Surname"
+    const alAuthor = (a = '') => a.split(',').slice(0, 2).reverse().join(' ').replace(/\(.*?\)|[\d-]/g, '').replace(/\s+/g, ' ').trim();
     const alInfo = g => ({
-        title: g.title.split(/\s\/\s/)[0].trim(),
-        author: (g.primaryAgent?.label || '').split(',').slice(0, 2).reverse().join(' ').replace(/\(.*?\)|[\d-]/g, '').replace(/\s+/g, ' ').trim(),
+        title: alTitle(g.title),
+        author: alAuthor(g.primaryAgent?.label),
         isbns: isbnsOf(g).filter(x => x.length === 13),
         isbn: isbnsOf(g).find(x => x.length === 13),
     });
@@ -726,6 +729,14 @@
         const title = document.querySelector('app-format-group-card-header h2.title');
         const id = new URLSearchParams(location.search).get('id');
         if (title && id) show(barFor(title, id), id, true); // one book, so look it up exactly
+
+        // saved lists: cards show title and author, enough to match
+        for (const t of document.querySelectorAll('[data-automation-id="bookshelf-item-card-title"]')) {
+            const by = t.closest('[data-automation-id="bookshelf-item-card"]')?.querySelector('[data-automation-id="bookshelf-item-card-author-link"]');
+            const title = alTitle(t.textContent);
+            const bar = title && barFor(by || t, title);
+            if (bar) readarrChips(bar, {title, author: alAuthor(by?.textContent)});
+        }
 
         // account portal: holds and checkouts only know their own ids, the lists map them to format groups
         for (const t of document.querySelectorAll('[data-automation-id^="hold-item-title-"], [data-automation-id^="checkout-item-title-"]')) {
