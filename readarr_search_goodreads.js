@@ -24,7 +24,7 @@
  *  - Fixed list pages showing books in the library as not added
  *  - Books added to Readarr from Hardcover are matched; title and author match allows subtitles
  *  - Readarr and library chips on Hardcover book pages and lists
- *  - Goodreads and Hardcover links beside the chips
+ *  - Goodreads and Hardcover links beside the chips, exact for books in Readarr
  *  - Chips on Auckland Libraries saved lists
  *  - Fewer lookups: a book page spends at most one, remembered; the full lookup runs only on click
  *
@@ -209,15 +209,20 @@
 
     // the whole library as a slim list, fetched once per instance and shared between pages
     // the list has no editions or author, only authorTitle: "surname, name title"
-    const slim = b => ({
-        w: String(b.foreignBookId),
-        s: b.statistics?.bookFileCount ? 'have' : b.monitored ? 'wanted' : 'unmonitored',
-        e: [b.foreignEditionId, ...(b.editions || []).map(e => e.foreignEditionId)].filter(Boolean).map(String),
-        n: (b.editions || []).map(e => e.isbn13).filter(Boolean),
-        k: bookKey(b.title, b.author?.authorName || b.authorTitle?.slice(0, -b.title.length).split(',')[0]),
-        hc: (b.links || []).map(l => l.url.match(/hardcover\.app\/books\/([^/?]+)/)?.[1]).find(Boolean), // its ids are Hardcover's
-        slug: b.titleSlug,
-    });
+    const slim = b => {
+        const link = re => (b.links || []).map(l => l.url).find(u => re.test(u));
+        const hardcover = link(/hardcover\.app\/books\//);
+        return {
+            w: String(b.foreignBookId),
+            s: b.statistics?.bookFileCount ? 'have' : b.monitored ? 'wanted' : 'unmonitored',
+            e: [b.foreignEditionId, ...(b.editions || []).map(e => e.foreignEditionId)].filter(Boolean).map(String),
+            n: (b.editions || []).map(e => e.isbn13).filter(Boolean),
+            k: bookKey(b.title, b.author?.authorName || b.authorTitle?.slice(0, -b.title.length).split(',')[0]),
+            links: {goodreads: link(/goodreads\.com\/book\/show\//), hardcover},
+            hc: hardcover?.match(/books\/([^/?]+)/)[1], // its ids are Hardcover's
+            slug: b.titleSlug,
+        };
+    };
     const libs = {};
     function library(i) {
         const mem = libs[i.id];
@@ -250,7 +255,7 @@
         }
     };
 
-    const owned = (b, via) => ({state: b.s, own: {titleSlug: b.slug}, via});
+    const owned = (b, via) => ({state: b.s, own: {titleSlug: b.slug}, links: b.links, via});
 
     // what Readarr calls a book, learnt from a lookup and kept, so later loads cost no calls
     const aliasKey = info => info.editionId || info.hc || info.isbn || `${info.title}|${info.author}`;
@@ -438,7 +443,7 @@
     // the same book on the other catalogues
     function linkChips(bar, info) {
         const text = `${info.title.replace(/\(.*?\)/g, '').trim()} ${info.author}`;
-        const link = (name, label, href) => bar.append(chip('', label, {href, target: '_blank', title: `Open in ${label}`}, name));
+        const link = (name, label, href) => bar.append(chip(`bk-to-${name}`, label, {href, target: '_blank', title: `Open in ${label}`}, name));
         if (!GR) link('goodreads', 'Goodreads', info.isbn ? `https://www.goodreads.com/book/isbn/${info.isbn}` : `https://www.goodreads.com/search?q=${encodeURIComponent(text)}`);
         if (!HC) link('hardcover', 'Hardcover', `https://hardcover.app/search?q=${encodeURIComponent(info.isbn || text)}`);
     }
@@ -449,6 +454,8 @@
         const chips = {};
         const draw = (i, st) => {
             states[i.id] = st;
+            // Readarr knows the exact page, better than a search
+            for (const [site, url] of Object.entries(st.links || {})) if (url) bar.querySelector('.bk-to-' + site)?.setAttribute('href', url);
             const tip = st.msg || (st.approx ? 'Not in the Readarr library list. Click to check.' : st.via ? `Matched by ${st.via}${st.lookup ? ': ' + st.lookup.title : ''}` : '');
             const c = chip(`bk-${st.state}`, `${i.name}: ${LABEL[st.state]}`, {
                 title: `${i.name}: ${LABEL[st.state]}. ${tip}`.trim(),
