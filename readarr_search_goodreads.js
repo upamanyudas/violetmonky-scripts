@@ -73,9 +73,15 @@
         e.append(...kids.flat().filter(k => k != null && k !== false));
         return e;
     };
-    const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
-    // title before a comma plus author surname: loose key to match one book across catalogues
-    const bookKey = (title = '', author = '') => author ? `${norm(title.replace(/\(.*?\)/g, '').split(',')[0])}|${norm(author.trim().split(/\s+/).pop())}` : '';
+    // any script, Latin accents folded
+    const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+    // loose keys to match one book across catalogues
+    const bookKey = (title = '', author = '') => {
+        const bare = title.replace(/\(.*?\)/g, '');
+        return {by: norm(author).replace(/ (jr|sr|ii|iii|iv)$/, '').split(' ').pop(), full: norm(bare), main: norm(bare.split(/[:,]/)[0])};
+    };
+    // never main to main, so "Mistborn: A" is not "Mistborn: B"
+    const sameBook = (a, b) => !!a.by && a.by === b.by && !!a.full && (a.full === b.full || a.full === b.main || a.main === b.full);
     const select = (opts, val) => el('select', {}, ...opts.map(([v, t]) => el('option', {value: v, textContent: t, selected: String(v) === String(val)})));
     const field = (label, control) => el('label', {className: 'bk-field'}, el('span', {textContent: label}), control);
 
@@ -190,12 +196,14 @@
     const TTL = 10 * 60 * 1000;
 
     // the whole library as a slim list, fetched once per instance and shared between pages
+    // the list has no editions or author, only authorTitle: "surname, name title"
     const slim = b => ({
         w: String(b.foreignBookId),
         s: b.statistics?.bookFileCount ? 'have' : b.monitored ? 'wanted' : 'unmonitored',
-        e: (b.editions || []).map(e => String(e.foreignEditionId)),
+        e: [b.foreignEditionId, ...(b.editions || []).map(e => e.foreignEditionId)].filter(Boolean).map(String),
         n: (b.editions || []).map(e => e.isbn13).filter(Boolean),
-        k: bookKey(b.title, b.author?.authorName || b.authorTitle),
+        k: bookKey(b.title, b.author?.authorName || b.authorTitle?.slice(0, -b.title.length).split(',')[0]),
+        hc: (b.links || []).map(l => l.url.match(/hardcover\.app\/books\/([^/?]+)/)?.[1]).find(Boolean), // its ids are Hardcover's
         slug: b.titleSlug,
     });
     const libs = {};
@@ -209,19 +217,25 @@
             GM_setValue('lib_' + i.id, {url: i.url, at: Date.now(), books});
             return books;
         })();
-        libs[i.id] = {at: Date.now(), p};
-        p.catch(() => delete libs[i.id]);
+        const entry = libs[i.id] = {at: Date.now(), p};
+        p.catch(() => { entry.at -= TTL - 30000; }); // retry in 30s, not once per book
         return p;
     }
     const dropLibrary = i => { delete libs[i.id]; GM_deleteValue('lib_' + i.id); };
 
+    const RANK = ['have', 'wanted', 'unmonitored'];
+    // ids, then ISBN, then title and author; best status wins
     const inLibrary = (books, info) => {
         const key = bookKey(info.title, info.author);
-        return books.find(b =>
-            (info.workId && b.w === info.workId) ||
-            (info.editionId && b.e.includes(String(info.editionId))) ||
-            (info.isbns || [info.isbn]).some(x => x && b.n.includes(x)) ||
-            (key && b.k === key));
+        const tests = [
+            b => info.hc ? b.hc === info.hc : !b.hc && (b.w === info.workId || b.e.includes(info.editionId)),
+            b => (info.isbns || [info.isbn]).some(x => x && b.n.includes(x)),
+            b => sameBook(b.k, key),
+        ];
+        for (const test of tests) {
+            const hit = books.filter(test).sort((a, b) => RANK.indexOf(a.s) - RANK.indexOf(b.s))[0];
+            if (hit) return hit;
+        }
     };
 
     // state: have | wanted | unmonitored | new | nokey | error
@@ -240,13 +254,22 @@
             const hit = inLibrary(books, info);
             if (hit) return {state: hit.s, own: {titleSlug: hit.slug}, via: 'library list'};
             if (!exact) return {state: 'new', approx: true};
+            const key = bookKey(info.title, info.author);
             let found, via, term;
             for ([via, term] of terms) {
                 const hits = await rr(i, 'book/lookup?term=' + encodeURIComponent(term)).catch(() => []);
-                found = hits.find(b => String(b.foreignBookId) === info.workId) || hits[0];
+                // a Hardcover server reads Goodreads ids as its own, so check the author too
+                found = hits.find(b => {
+                    const {k, w} = slim(b);
+                    return sameBook(k, key) || (w === info.workId && (!k.by || k.by === key.by));
+                }) || (/^(work|edition):/.test(term) ? null : hits[0]);
                 if (found) break;
             }
             if (!found) return {state: 'error', msg: 'Not found in Readarr lookup'};
+            // it may be in the library under the other catalogue's id
+            const {w, k} = slim(found);
+            const mine = books.find(b => b.w === w || sameBook(b.k, k));
+            if (mine) return {state: mine.s, own: {titleSlug: mine.slug}, lookup: found, via};
             let own = found.id ? found : null;
             // lookup shows id 0 for books of authors we already have, so check the author's books
             if (!own && found.author?.id) own = (await rr(i, 'book?authorId=' + found.author.id)).find(b => b.foreignBookId === found.foreignBookId);
