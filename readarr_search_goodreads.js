@@ -2,10 +2,11 @@
 // @name         Readarr Search Goodreads
 // @icon         data:image/png;base64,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
 // @namespace    https://github.com/upamanyudas/violetmonky-scripts
-// @version      1.2
-// @description  Readarr status and add on Goodreads (book pages, lists, shelves, awards) and Auckland Libraries. Auckland Libraries availability, holds and checkouts on Goodreads.
+// @version      1.3
+// @description  Readarr status and add on Goodreads, Hardcover and Auckland Libraries. Auckland Libraries availability, holds and checkouts on Goodreads and Hardcover.
 // @author       Upamanyu Das
 // @match        https://www.goodreads.com/*
+// @match        https://hardcover.app/*
 // @match        https://discover.aucklandlibraries.govt.nz/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
@@ -18,6 +19,13 @@
 
 /*
  * Changelog
+ *
+ * 1.3
+ *  - Fixed list pages showing books in the library as not added
+ *  - Books added to Readarr from Hardcover are matched; title and author match allows subtitles
+ *  - Readarr and library chips on Hardcover book pages and lists
+ *  - Goodreads and Hardcover links beside the chips
+ *  - Chips on Auckland Libraries saved lists
  *
  * 1.2
  *  - Fixed add failing with "editions is undefined"
@@ -122,7 +130,7 @@
         };
     };
 
-    const ACCENT = GR ? '#409d69' : '#00798c';
+    const ACCENT = GR ? '#409d69' : HC ? '#4f46e5' : '#00798c';
     const SOFT = 'color-mix(in srgb, currentColor 28%, transparent)';
 
     // colours come from the page, so dark themes work without extra code
@@ -161,8 +169,8 @@
         book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
         audio: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
         library: '<path d="M3 21h18"/><path d="M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="M2 10l10-7 10 7z"/>',
-        goodreads: '<circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">g</text>',
-        hardcover: '<circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">H</text>',
+        goodreads: '<text x="12" y="17" text-anchor="middle" font-size="22" font-weight="bold" font-family="serif" fill="currentColor" stroke="none">g</text>',
+        hardcover: '<text x="12" y="19" text-anchor="middle" font-size="21" font-weight="bold" font-family="serif" fill="currentColor" stroke="none">H</text>',
     };
     const icon = name => el('span', {className: 'bk-ico', innerHTML: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`});
 
@@ -601,10 +609,10 @@
                 el('button', {className: 'bk-btn bk-plain', textContent: 'Forget Auckland login', onclick: () => { GM_deleteValue('al'); }})));
     }
 
-    // ---------- Goodreads ----------
+    // ---------- Goodreads and Hardcover ----------
 
     // page data of any book: this page if it is the one, else fetch it (lists, client-side navigation)
-    async function grInfo(id = location.pathname.match(/show\/(\d+)/)?.[1]) {
+    async function grInfo(id) {
         const parse = text => {
             const state = JSON.parse(text).props.pageProps.apolloState;
             return [state, Object.keys(state?.ROOT_QUERY || {}).filter(k => k.startsWith('getBookByLegacyId'))];
@@ -625,18 +633,43 @@
         };
     }
 
-    async function renderGoodreads() {
-        const m = location.pathname.match(/show\/(\d+)/);
+    // Hardcover keeps the open book in ld+json, also across in-app navigation
+    const hcData = slug => [...document.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent)).find(x => x.url?.endsWith('/books/' + slug));
+
+    // per site: book link, author link, the id a list link gives, where the book page chips go
+    const SITE = HC ? {
+        book: /^\/books\/([^/]+)(?:\/editions\/\d+)?$/,
+        links: 'a[href*="/books/"]',
+        authors: 'a[href*="/authors/"]',
+        id: 'hc',
+        anchor: slug => hcData(slug) && document.querySelector('h1')?.nextElementSibling,
+        info: slug => {
+            const b = hcData(slug);
+            return {title: b.name, author: [b.author].flat()[0]?.name || '', isbn: b.isbn, hc: slug};
+        },
+    } : {
+        book: /^\/book\/show\/(\d+)/,
+        links: 'a[href*="/book/show/"]',
+        authors: 'a[href*="/author/show/"]',
+        id: 'editionId',
+        anchor: () => document.querySelector('.BookPageMetadataSection__contributor'),
+        info: grInfo,
+    };
+    const bookId = a => a.pathname.match(SITE.book)?.[1];
+    const booksIn = n => new Set([...n.querySelectorAll(SITE.links)].map(bookId).filter(Boolean)).size;
+
+    async function renderBook() {
+        const id = location.pathname.match(SITE.book)?.[1];
         const old = document.querySelector('.bk-main');
-        if (!m || old?.dataset.book === m[1]) return;
-        const anchor = document.querySelector('.BookPageMetadataSection__contributor');
+        if (!id || old?.dataset.book === id) return;
+        const anchor = SITE.anchor(id);
         if (!anchor) return;
         old?.remove();
         const bar = el('div', {className: 'bk-bar bk-main'});
-        bar.dataset.book = m[1];
+        bar.dataset.book = id;
         anchor.after(bar);
         try {
-            const info = await grInfo();
+            const info = await SITE.info(id);
             readarrChips(bar, info, true);
             libChip(bar, info);
         } catch (e) {
@@ -647,9 +680,8 @@
     // surname of the author shown next to a book link, if the item holds just that one book
     function authorNear(a) {
         for (let n = a.parentElement, k = 0; n && k < 5; n = n.parentElement, k++) {
-            const books = new Set([...n.querySelectorAll('a[href*="/book/show/"]')].map(x => x.pathname.match(/show\/(\d+)/)?.[1]));
-            if (books.size > 1) return '';
-            const author = n.querySelector('a[href*="/author/show/"]');
+            if (booksIn(n) > 1) return '';
+            const author = n.querySelector(SITE.authors);
             if (author) return author.textContent.trim();
         }
         return '';
@@ -659,7 +691,7 @@
     function itemOf(a) {
         let item = a.parentElement;
         for (let n = item.parentElement, k = 0; n && k < 4; n = n.parentElement, k++) {
-            if (new Set([...n.querySelectorAll('a[href*="/book/show/"]')].map(x => x.pathname.match(/show\/(\d+)/)?.[1])).size > 1) break;
+            if (booksIn(n) > 1) break;
             item = n;
         }
         return item;
@@ -667,12 +699,13 @@
 
     // every other page with book links (lists, shelves, search, awards) gets compact chips under the title
     function renderLists() {
-        const here = location.pathname.match(/show\/(\d+)/)?.[1];
+        const here = location.pathname.match(SITE.book)?.[1];
         // title links first, so covers do not win the spot
-        const links = [...document.querySelectorAll('a[href*="/book/show/"]:not([data-bk])')].sort((a, b) => !a.textContent.trim() - !b.textContent.trim());
+        const links = [...document.querySelectorAll(`${SITE.links}:not([data-bk])`)].sort((a, b) => !a.textContent.trim() - !b.textContent.trim());
         for (const a of links) {
-            const id = a.pathname.match(/^\/book\/show\/(\d+)/)?.[1];
-            const text = a.textContent.trim() || a.querySelector('img')?.alt || '';
+            const id = bookId(a);
+            // Hardcover search wraps the whole card in the link and names it "Title by Author"
+            const text = (HC && a.getAttribute('aria-label')) || a.textContent.trim() || a.querySelector('img')?.alt || '';
             if (!id || id === here || a.hash || text.length < 3 || a.closest('.bk-bar, .bk-overlay, p, [class*="escription"], [class*="ReviewText"]')) continue; // skip links inside prose
             const [, title, by] = text.match(/^(.*) by (.*)$/s) || [text, text, '']; // cover text reads "Title by Author"
             a.dataset.bk = id;
@@ -685,7 +718,7 @@
             bar.dataset.book = id;
             // under a title; a cover has buttons and prices around it, so those go last in the item
             cover ? itemOf(a).append(bar) : n.after(bar);
-            const info = {editionId: id, title, author: by.trim() || authorNear(a)};
+            const info = {[SITE.id]: id, title, author: by.trim() || authorNear(a)};
             readarrChips(bar, info, false);
             libChip(bar, info, true);
         }
@@ -753,10 +786,10 @@
     GM_registerMenuCommand('Forget Auckland login', () => GM_deleteValue('al'));
     GM_registerMenuCommand('Refresh Readarr library cache', () => { cfg().instances.forEach(dropLibrary); location.reload(); });
 
-    // both sites are single page apps, so keep checking after changes
+    // all three sites are single page apps, so keep checking after changes
     let timer;
-    if (!GR) { mirrorTokens(); setInterval(mirrorTokens, 60000); }
-    const tick = GR ? () => { renderGoodreads(); renderLists(); } : renderAuckland;
+    if (location.origin === AL) { mirrorTokens(); setInterval(mirrorTokens, 60000); }
+    const tick = GR || HC ? () => { renderBook(); renderLists(); } : renderAuckland;
     new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(tick, 300); }).observe(document.body, {childList: true, subtree: true});
     tick();
 })();
