@@ -47,6 +47,7 @@
     'use strict';
 
     const GR = location.hostname.endsWith('goodreads.com');
+    const HC = location.hostname === 'hardcover.app';
     const AL = 'https://discover.aucklandlibraries.govt.nz';
     const VEGA = 'https://ap.iiivega.com/api/search-result/';
     const TOKEN_URL = 'https://auth.ap.iiivega.com/auth/realms/elgar/protocol/openid-connect/token';
@@ -160,6 +161,8 @@
         book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
         audio: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
         library: '<path d="M3 21h18"/><path d="M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="M2 10l10-7 10 7z"/>',
+        goodreads: '<circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">g</text>',
+        hardcover: '<circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">H</text>',
     };
     const icon = name => el('span', {className: 'bk-ico', innerHTML: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`});
 
@@ -396,7 +399,15 @@
         }
     }
 
-    // chips for every instance; works on both sites. exact=false for lists: no lookups, see rrStatus
+    // the same book on the other catalogues
+    function linkChips(bar, info) {
+        const text = `${info.title.replace(/\(.*?\)/g, '').trim()} ${info.author}`;
+        const link = (name, label, href) => bar.append(chip('', label, {href, target: '_blank', title: `Open in ${label}`}, name));
+        if (!GR) link('goodreads', 'Goodreads', info.isbn ? `https://www.goodreads.com/book/isbn/${info.isbn}` : `https://www.goodreads.com/search?q=${encodeURIComponent(text)}`);
+        if (!HC) link('hardcover', 'Hardcover', `https://hardcover.app/search?q=${encodeURIComponent(info.isbn || text)}`);
+    }
+
+    // chips for every instance, then links. exact=false for lists: no lookups, see rrStatus
     function readarrChips(bar, info, exact) {
         const states = {};
         const chips = {};
@@ -416,6 +427,7 @@
             bar.append(chips[i.id]);
             queue(() => rrStatus(i, info, exact)).then(st => draw(i, st));
         });
+        linkChips(bar, info);
     }
 
     // ---------- Auckland Libraries (Vega Discover) ----------
