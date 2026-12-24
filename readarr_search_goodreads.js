@@ -2,7 +2,7 @@
 // @name         Readarr Search Goodreads
 // @icon         data:image/png;base64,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
 // @namespace    https://github.com/upamanyudas/violetmonky-scripts
-// @version      1.3
+// @version      1.4
 // @description  Readarr status and add on Goodreads, Hardcover and Auckland Libraries. Auckland Libraries availability, holds and checkouts on Goodreads and Hardcover.
 // @author       Upamanyu Das
 // @match        https://www.goodreads.com/*
@@ -19,6 +19,9 @@
 
 /*
  * Changelog
+ *
+ * 1.4
+ *  - Fixed "Title a novel" and other run-on subtitles showing as not added
  *
  * 1.3
  *  - Fixed list pages showing books in the library as not added
@@ -85,10 +88,10 @@
     };
     // any script, Latin accents folded
     const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
-    // loose keys to match one book across catalogues
+    // loose keys across catalogues; Auckland drops the colon: "Title a novel"
     const bookKey = (title = '', author = '') => {
         const bare = title.replace(/\(.*?\)/g, '');
-        return {by: norm(author).replace(/ (jr|sr|ii|iii|iv)$/, '').split(' ').pop(), full: norm(bare), main: norm(bare.split(/[:,]/)[0])};
+        return {by: norm(author).replace(/ (jr|sr|ii|iii|iv)$/, '').split(' ').pop(), full: norm(bare), main: norm(bare.split(/[:,]| (?:an?|the) /i)[0])};
     };
     // never main to main, so "Mistborn: A" is not "Mistborn: B"
     const sameBook = (a, b) => !!a.by && a.by === b.by && !!a.full && (a.full === b.full || a.full === b.main || a.main === b.full);
@@ -248,6 +251,8 @@
             b => info.hc ? b.hc === info.hc : !b.hc && (b.w === info.workId || b.e.includes(info.editionId)),
             b => (info.isbns || [info.isbn]).some(x => x && b.n.includes(x)),
             b => sameBook(b.k, key),
+            // last resort: any subtitle, after two words or more, so "Dune Messiah" is not "Dune"
+            b => !!b.k.by && b.k.by === key.by && b.k.full.replace(/^(the|a|an) /, '').includes(' ') && key.full.startsWith(b.k.full + ' '),
         ];
         for (const test of tests) {
             const hit = books.filter(test).sort((a, b) => RANK.indexOf(a.s) - RANK.indexOf(b.s))[0];
